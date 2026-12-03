@@ -1,0 +1,41 @@
+# Usage (from the repo root):
+#   SPEC=spec/lib/template_languages_spec.rb docker compose -f zhenk/test.compose.yml run --rm app
+# SPEC empty runs the whole suite. Gems are cached in the named volume `bundle`.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /app
+    volumes:
+      - ..:/app
+      - bundle:/usr/local/bundle
+    environment:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@db:5432/docuseal_test
+      SPEC: ${SPEC:-}
+    # Binstubs checked out on Windows may have CRLF line endings, so use
+    # `bundle exec rake` instead of bin/rails. The onnxruntime gem vendors a
+    # glibc .so that cannot load on alpine; point it at the system musl build.
+    command: >
+      sh -c "bundle install --jobs 4 --quiet &&
+      for f in /usr/local/bundle/gems/onnxruntime-*/vendor/*.so; do ln -sf /usr/lib/libonnxruntime.so.1 $$f; done;
+      bundle exec rake db:create db:schema:load &&
+      bundle exec rspec $$SPEC"
+
+volumes:
+  bundle:
+    name: docuseal_zhenk_bundle_alpine
