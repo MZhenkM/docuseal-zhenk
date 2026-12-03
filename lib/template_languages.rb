@@ -22,6 +22,10 @@ module TemplateLanguages
     account.locale
   end
 
+  def locale_for_submitter(submitter)
+    submitter.metadata['lang'].presence || locale_for(submitter.submission&.template, submitter.account)
+  end
+
   def find_email_config(account, base_key, lang)
     base_config = AccountConfigs.find_for_account(account, base_key)
 

@@ -530,7 +530,7 @@ module Submitters
 
       option_names = field['options'].to_a.map.with_index do |option, index|
         option['value'].presence ||
-          "#{I18n.t('option', locale: submitter.metadata.fetch('lang', submitter.account.locale))} #{index + 1}"
+          "#{I18n.t('option', locale: TemplateLanguages.locale_for_submitter(submitter))} #{index + 1}"
       end
 
       raise ValidationError, 'Value is invalid' unless Array.wrap(value).all? { |item| option_names.include?(item) }

@@ -36,7 +36,7 @@ module Submissions
 
       last_submitter = submission.submitters.select(&:completed_at).max_by(&:completed_at)
 
-      I18n.with_locale(last_submitter.metadata.fetch('lang', account.locale)) do
+      I18n.with_locale(TemplateLanguages.locale_for_submitter(last_submitter)) do
         document = build_audit_trail(submission)
 
         pkcs = Accounts.load_signing_pkcs(account)

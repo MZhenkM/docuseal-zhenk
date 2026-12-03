@@ -145,7 +145,7 @@ class StartFormController < ApplicationController
   end
 
   def with_template_locale(&)
-    return yield if params[:lang].present? || !TemplateLanguages::LOCALES.key?(@template.preferences['language'])
+    return yield if params[:lang].present? || !TemplateLanguages::LOCALES.key?(@template.preferences&.dig('language'))
 
     I18n.with_locale(TemplateLanguages.locale_for(@template, @template.account), &)
   end

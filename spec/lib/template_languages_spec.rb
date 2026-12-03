@@ -55,4 +55,28 @@ describe TemplateLanguages do
       expect(described_class.find_email_config(account, 'submitter_invitation_email', 'es')).to eq([base, base])
     end
   end
+
+  describe '.locale_for_submitter' do
+    let(:user) { create(:user, account:) }
+
+    def submitter_for(preferences, metadata = {})
+      template = create(:template, account:, author: user, preferences:)
+      submission = create(:submission, :with_submitters, template:, created_by_user: user)
+
+      submission.submitters.first.tap { |submitter| submitter.update!(metadata:) }
+    end
+
+    it 'keeps an explicit metadata lang' do
+      expect(described_class.locale_for_submitter(submitter_for({ 'language' => 'en' }, { 'lang' => 'es-ES' })))
+        .to eq('es-ES')
+    end
+
+    it 'falls back to the template locale' do
+      expect(described_class.locale_for_submitter(submitter_for({ 'language' => 'en' }))).to eq('en-US')
+    end
+
+    it 'falls back to the account locale when the template has no language' do
+      expect(described_class.locale_for_submitter(submitter_for({}))).to eq('es-ES')
+    end
+  end
 end

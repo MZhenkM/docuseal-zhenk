@@ -185,7 +185,7 @@ module Submissions
                 end
               else
                 "#{I18n.t('document_id',
-                          locale: submitter.metadata.fetch('lang', submitter.account.locale))}: #{document_id}"
+                          locale: TemplateLanguages.locale_for_submitter(submitter))}: #{document_id}"
               end
 
             text = HexaPDF::Layout::TextFragment.create(
@@ -227,7 +227,7 @@ module Submissions
 
       with_headings = find_last_submitter(submission, submitter:).blank? if with_headings.nil?
 
-      locale = submitter.metadata.fetch('lang', account.locale)
+      locale = TemplateLanguages.locale_for_submitter(submitter)
 
       (submission.template_fields || submission.template.fields).each do |field|
         next if !with_headings &&
