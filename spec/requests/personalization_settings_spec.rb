@@ -46,10 +46,13 @@ describe 'Personalization settings' do
   end
 
   describe 'GET /settings/personalization' do
-    it 'renders only the English tab for an English account' do
+    before do
+      # No webpack build exists in the test environment.
       allow(Shakapacker.manifest).to receive_messages(lookup!: '/packs-test/app.js',
                                                       lookup_pack_with_chunks!: ['/packs-test/app.js'])
+    end
 
+    it 'renders only the English tab for an English account' do
       get '/settings/personalization'
 
       expect(response).to have_http_status(:ok)
@@ -61,28 +64,41 @@ describe 'Personalization settings' do
       let(:account) { create(:account, locale: 'es-ES') }
 
       it 'renders both language tabs, the English form saving to the _en key and no extra options' do
-        allow(Shakapacker.manifest).to receive_messages(lookup!: '/packs-test/app.js',
-                                                        lookup_pack_with_chunks!: ['/packs-test/app.js'])
-
         get '/settings/personalization'
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('Español')
         expect(response.body).to include('value="submitter_invitation_email_en"')
         expect(response.body).to include('value="submitter_documents_copy_email_en"')
+
+        doc = Nokogiri::HTML(response.body)
+        en_form = doc.at_css('input[value="submitter_documents_copy_email_en"]').ancestors('form').first
+        base_form = doc.at_css('input[value="submitter_documents_copy_email"]').ancestors('form').first
+
+        expect(en_form.to_html).not_to include('attach_documents')
+        expect(base_form.to_html).to include('attach_documents')
       end
     end
 
     it 'renders the HTML editor' do
-      # No webpack build exists in the test environment.
-      allow(Shakapacker.manifest).to receive_messages(lookup!: '/packs-test/app.js',
-                                                      lookup_pack_with_chunks!: ['/packs-test/app.js'])
-
       get '/settings/personalization'
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('<email-editor')
       expect(response.body).to include('sandbox="allow-same-origin"')
+    end
+
+    it 'keeps the body type radios as siblings of their tab labels so peer-checked styling works' do
+      get '/settings/personalization'
+
+      field = Nokogiri::HTML(response.body).at_css('input[type=radio][name$="[body_type]"]').parent
+      kinds = field.element_children.map { |e| [e.name, e['type']] }
+
+      expect(kinds.first(2)).to eq([%w[input radio], %w[input radio]])
+      expect(field.css('> label.tab').size).to eq(2)
+      expect(field.css('> label.tab').map { |l| l['class'] }.join).to include('peer-checked/markdown:tab-active',
+                                                                             'peer-checked/html:tab-active')
+      expect(field.css('> input[type=radio]').map { |i| i['class'] }.join).to include('peer/markdown', 'peer/html')
     end
   end
 end

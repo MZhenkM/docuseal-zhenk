@@ -5,14 +5,12 @@
   <%= ff.radio_button :body_type, 'markdown', checked: body_type == 'markdown', id: "body_type_markdown_#{uid}", class: 'hidden peer/markdown' %>
   <%= ff.radio_button :body_type, 'html', checked: body_type == 'html', id: "body_type_html_#{uid}", class: 'hidden peer/html' %>
   <%= ff.label :body, t('body'), class: 'label' %>
-  <div class="tabs tabs-boxed ml-auto">
-    <label for="body_type_markdown_<%= uid %>" class="tab cursor-pointer peer-checked/markdown:tab-active">
-      <%= t('plain_text') %>
-    </label>
-    <label for="body_type_html_<%= uid %>" class="tab cursor-pointer peer-checked/html:tab-active">
-      <%= t('html') %>
-    </label>
-  </div>
+  <label for="body_type_markdown_<%= uid %>" class="tab tab-bordered cursor-pointer ml-auto peer-checked/markdown:tab-active">
+    <%= t('plain_text') %>
+  </label>
+  <label for="body_type_html_<%= uid %>" class="tab tab-bordered cursor-pointer peer-checked/html:tab-active">
+    <%= t('html') %>
+  </label>
   <div class="w-full hidden peer-checked/markdown:block">
     <%= render 'personalization_settings/markdown_editor', name: ff.field_name(:body), value: local_assigns[:config].value['body'], variables: variables, required: false %>
   </div>
