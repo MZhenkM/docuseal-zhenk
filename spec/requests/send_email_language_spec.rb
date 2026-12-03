@@ -34,4 +34,32 @@ describe 'Send email form language protection' do
     expect(response.body).to match(/<input[^>]*name="[^"]*is_custom_message"/)
     expect(response.body).not_to include('Se usará la plantilla HTML')
   end
+
+  context 'when an English template has no English config row' do
+    let(:template) { create(:template, account:, author: user, preferences: { 'language' => 'en' }) }
+
+    it 'ignores an HTML base config and keeps the custom message switch' do
+      create(:account_config, account:, key: 'submitter_invitation_email',
+                              value: { 'subject' => 'S', 'body_type' => 'html',
+                                       'html_body' => '<html><body><p>Hi</p></body></html>' })
+
+      get "/templates/#{template.id}/submissions/new"
+
+      expect(response.body).to match(/<input[^>]*name="[^"]*is_custom_message"/)
+      expect(response.body).not_to include('Se usará la plantilla HTML')
+    end
+
+    it 'prefills the English defaults instead of the base config' do
+      create(:account_config, account:, key: 'submitter_invitation_email',
+                              value: { 'subject' => 'Asunto base', 'body' => 'Hola base' })
+
+      get "/templates/#{template.id}/submissions/new"
+
+      expect(response.body).not_to include('Hola base')
+      expect(response.body).not_to include('Asunto base')
+      expect(response.body).to include(
+        CGI.escapeHTML(I18n.t(:you_are_invited_to_sign_a_document, locale: 'en-US'))
+      )
+    end
+  end
 end

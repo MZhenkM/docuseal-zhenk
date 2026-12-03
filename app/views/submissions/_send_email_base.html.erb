@@ -1,6 +1,8 @@
 <% template_language = TemplateLanguages.language_for(template, current_account) %>
 <% language_config, base_language_config = TemplateLanguages.find_email_config(current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY, template_language) %>
-<% effective_config = language_config || base_language_config %>
+<% same_as_account_language = template_language == TemplateLanguages.account_language(current_account) %>
+<% effective_config = same_as_account_language ? (language_config || base_language_config) : language_config %>
+<% config_key_suffix = same_as_account_language ? '' : "_#{template_language}" %>
 <% template_html_email = effective_config&.value&.dig('body_type') == 'html' && EmailHtmlBody.config_body(effective_config).present? %>
 <% submitter_preferences_index = template&.preferences&.dig('submitters').to_a.index_by { |e| e['uuid'] } %>
 <% template_submitters = local_assigns[:submitter]&.submission&.template_submitters || template.submitters %>
@@ -43,8 +45,8 @@
     </div>
   <% end %>
 </div>
-<% config = effective_config || AccountConfigs.find_or_initialize_for_key(current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY) %>
-<% view_config = AccountConfigs.find_or_initialize_for_key(current_account, AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY) %>
+<% config = effective_config || AccountConfigs.find_or_initialize_for_key(current_account, "#{AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY}#{config_key_suffix}") %>
+<% view_config = AccountConfigs.find_or_initialize_for_key(current_account, "#{AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY}#{config_key_suffix}") %>
 <% config_body = (config.value['body_type'] == 'html' && config.value['html_body'].presence) || config.value['body'] %>
 <% view_template_subject = template&.preferences&.dig('invitation_view_email_subject').presence %>
 <% view_template_body = template&.preferences&.dig('invitation_view_email_body').presence %>
