@@ -8,6 +8,7 @@ class SubmitFormController < ApplicationController
   skip_authorization_check
 
   before_action :load_submitter, only: %i[show update completed]
+  around_action :with_template_locale, only: %i[show update completed]
   before_action :maybe_render_not_found_for_search_bot, only: %i[show completed]
   before_action :maybe_redirect_delegated, only: %i[show completed]
   before_action :maybe_render_locked_page, only: :show
@@ -143,6 +144,14 @@ class SubmitFormController < ApplicationController
     submitter_version.submitter.submission_events.find_by!(event_type: :delegate_form)
 
     redirect_to submit_form_delegated_path(submitter_version.slug)
+  end
+
+  def with_template_locale(&)
+    template = @submitter&.submission&.template
+
+    return yield if params[:lang].present? || !TemplateLanguages::LOCALES.key?(template&.preferences&.dig('language'))
+
+    I18n.with_locale(TemplateLanguages.locale_for(template, @submitter.account), &)
   end
 
   def load_submitter

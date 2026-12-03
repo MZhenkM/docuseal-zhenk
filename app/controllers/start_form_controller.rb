@@ -9,6 +9,7 @@ class StartFormController < ApplicationController
   around_action :with_browser_locale, only: %i[show update completed]
   before_action :maybe_redirect_com, only: %i[show completed]
   before_action :load_template
+  around_action :with_template_locale, only: %i[show update completed]
   before_action :authorize_start!, only: :update
 
   def show
@@ -141,6 +142,12 @@ class StartFormController < ApplicationController
     params.require(:submitter).permit(:email, :phone, :name).tap do |attrs|
       attrs[:email] = Submissions.normalize_email(attrs[:email])
     end
+  end
+
+  def with_template_locale(&)
+    return yield if params[:lang].present? || !TemplateLanguages::LOCALES.key?(@template.preferences['language'])
+
+    I18n.with_locale(TemplateLanguages.locale_for(@template, @template.account), &)
   end
 
   def load_template
