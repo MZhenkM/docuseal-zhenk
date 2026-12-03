@@ -6,6 +6,9 @@ class PersonalizationSettingsController < ApplicationController
     AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY,
     AccountConfig::SUBMITTER_INVITATION_REMINDER_EMAIL_KEY,
     AccountConfig::SUBMITTER_DOCUMENTS_COPY_EMAIL_KEY,
+    "#{AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY}_en",
+    "#{AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY}_en",
+    "#{AccountConfig::SUBMITTER_DOCUMENTS_COPY_EMAIL_KEY}_en",
     AccountConfig::SUBMITTER_COMPLETED_EMAIL_KEY,
     AccountConfig::FORM_COMPLETED_MESSAGE_KEY,
     *(Docuseal.multitenant? ? [] : [AccountConfig::POLICY_LINKS_KEY])

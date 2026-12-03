@@ -24,7 +24,20 @@ module AccountConfigs
 
   def find_or_initialize_for_key(account, key)
     find_for_account(account, key) ||
-      account.account_configs.new(key:, value: AccountConfig::DEFAULT_VALUES[key]&.call)
+      account.account_configs.new(key:, value: default_value_for(key))
+  end
+
+  # English per-language configs (`<base_key>_en`) fall back to the base key's defaults in English.
+  def default_value_for(key)
+    default = AccountConfig::DEFAULT_VALUES[key]
+
+    return default.call if default
+
+    base_key = key.to_s.delete_suffix('_en')
+
+    return if base_key == key || AccountConfig::DEFAULT_VALUES[base_key].blank?
+
+    I18n.with_locale(:'en-US') { AccountConfig::DEFAULT_VALUES[base_key].call }
   end
 
   def find_for_account(account, key)

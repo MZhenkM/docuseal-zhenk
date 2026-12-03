@@ -14,5 +14,5 @@
     <%= render 'personalization_settings/editor_toolbar', editor_tag: 'markdown-editor', variables: local_assigns[:variables] %>
     <div data-target="markdown-editor.editorElement"></div>
   </div>
-  <%= hidden_field_tag name, value, required: true, data: { target: 'markdown-editor.textarea' } %>
+  <%= hidden_field_tag name, value, required: local_assigns.fetch(:required, true), data: { target: 'markdown-editor.textarea' } %>
 </markdown-editor>

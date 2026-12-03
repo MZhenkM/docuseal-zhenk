@@ -1,5 +1,32 @@
-<div class="form-control">
+<% uid = SecureRandom.hex(4) %>
+<% body_type = local_assigns[:config].value['body_type'] == 'html' ? 'html' : 'markdown' %>
+<% variables = AccountConfig::EMAIL_VARIABLES[local_assigns[:config].key.delete_suffix('_en')] %>
+<div class="flex flex-wrap items-center gap-y-2">
+  <%= ff.radio_button :body_type, 'markdown', checked: body_type == 'markdown', id: "body_type_markdown_#{uid}", class: 'hidden peer/markdown' %>
+  <%= ff.radio_button :body_type, 'html', checked: body_type == 'html', id: "body_type_html_#{uid}", class: 'hidden peer/html' %>
   <%= ff.label :body, t('body'), class: 'label' %>
-  <% variables = AccountConfig::EMAIL_VARIABLES[local_assigns[:config].key] %>
-  <%= render 'personalization_settings/markdown_editor', name: ff.field_name(:body), value: local_assigns[:config].value['body'], variables: variables %>
+  <div class="tabs tabs-boxed ml-auto">
+    <label for="body_type_markdown_<%= uid %>" class="tab cursor-pointer peer-checked/markdown:tab-active">
+      <%= t('plain_text') %>
+    </label>
+    <label for="body_type_html_<%= uid %>" class="tab cursor-pointer peer-checked/html:tab-active">
+      <%= t('html') %>
+    </label>
+  </div>
+  <div class="w-full hidden peer-checked/markdown:block">
+    <%= render 'personalization_settings/markdown_editor', name: ff.field_name(:body), value: local_assigns[:config].value['body'], variables: variables, required: false %>
+  </div>
+  <div class="w-full hidden peer-checked/html:block">
+    <email-editor>
+      <div class="border border-base-content/20 rounded-2xl bg-white overflow-hidden">
+        <div class="tabs px-2 pt-1">
+          <button type="button" class="tab tab-bordered tab-active" data-target="email-editor.codeViewTab"><%= t('code') %></button>
+          <button type="button" class="tab pb-[3px]" data-target="email-editor.previewViewTab"><%= t('preview') %></button>
+        </div>
+        <div class="p-2" data-target="email-editor.editorContainer"></div>
+        <iframe class="w-full h-96 hidden" sandbox="allow-same-origin" data-target="email-editor.previewIframe"></iframe>
+      </div>
+      <%= hidden_field_tag ff.field_name(:html_body), local_assigns[:config].value['html_body'], id: "html_body_#{uid}" %>
+    </email-editor>
+  </div>
 </div>

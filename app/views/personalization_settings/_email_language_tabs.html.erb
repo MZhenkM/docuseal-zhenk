@@ -1,0 +1,28 @@
+<% if TemplateLanguages.account_language(current_account) == 'es' %>
+  <% uid = SecureRandom.hex(4) %>
+  <div class="flex flex-wrap gap-y-4">
+    <%= radio_button_tag "email_language_#{uid}", 'es', true, id: "email_language_#{uid}_es", class: 'hidden peer/es' %>
+    <%= radio_button_tag "email_language_#{uid}", 'en', false, id: "email_language_#{uid}_en", class: 'hidden peer/en' %>
+    <label for="email_language_<%= uid %>_es" class="tab tab-bordered cursor-pointer peer-checked/es:tab-active">
+      Español
+    </label>
+    <label for="email_language_<%= uid %>_en" class="tab tab-bordered cursor-pointer peer-checked/en:tab-active">
+      English
+    </label>
+    <div class="w-full space-y-4 hidden peer-checked/es:block">
+      <%= render 'signature_request_email_form' %>
+      <%= render 'documents_copy_email_form' %>
+    </div>
+    <div class="w-full space-y-4 hidden peer-checked/en:block">
+      <%= render 'signature_request_email_form', key: "#{AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY}_en", content_only: true %>
+      <%= render 'documents_copy_email_form', key: "#{AccountConfig::SUBMITTER_DOCUMENTS_COPY_EMAIL_KEY}_en", content_only: true %>
+    </div>
+  </div>
+<% else %>
+  <%# Only the account's own language is configurable here; per-language overrides exist for English alone. %>
+  <div class="space-y-4">
+    <span class="tab tab-bordered tab-active">English</span>
+    <%= render 'signature_request_email_form' %>
+    <%= render 'documents_copy_email_form' %>
+  </div>
+<% end %>

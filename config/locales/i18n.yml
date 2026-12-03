@@ -362,6 +362,8 @@ en: &en
   form_custom_css: Form Custom CSS
   subject: Subject
   body: Body
+  html: HTML
+  plain_text: Plain text
   text_message: Text message
   title: Title
   button_title: Button title
@@ -1527,6 +1529,8 @@ es: &es
   form_custom_css: CSS personalizado del formulario
   subject: Asunto
   body: Cuerpo
+  html: HTML
+  plain_text: Texto plano
   text_message: Mensaje de texto
   title: Título
   button_title: Título del botón
