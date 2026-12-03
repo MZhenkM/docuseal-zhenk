@@ -2,6 +2,27 @@ import { target, targetable } from '@github/catalyst/lib/targetable'
 
 let loaderPromise = null
 
+const SAMPLE_LINK = 'https://sign.zhenk.xyz/s/ejemplo'
+
+const SAMPLE_VALUES = {
+  'submitter.link': SAMPLE_LINK,
+  'submission.link': SAMPLE_LINK,
+  'documents.link': SAMPLE_LINK,
+  'submitter.name': 'Juan Pérez',
+  'submitter.first_name': 'Juan',
+  'submitter.email': 'cliente@ejemplo.com',
+  'template.name': 'Contrato de ejemplo',
+  'submission.name': 'Contrato de ejemplo',
+  'account.name': 'Zhenk',
+  'sender.name': 'Zhenk'
+}
+
+function fillSampleData (html) {
+  return html.replace(/\{+\s*([a-z_]+(?:\[\d+\])?(?:\.[a-z_]+)*)\s*\}+/gi, (_, name) => {
+    return SAMPLE_VALUES[name.toLowerCase()] || `[${name}]`
+  })
+}
+
 function loadCodeMirror () {
   if (!loaderPromise) {
     loaderPromise = Promise.all([
@@ -9,9 +30,8 @@ function loadCodeMirror () {
       import(/* webpackChunkName: "email-editor" */ '@codemirror/commands'),
       import(/* webpackChunkName: "email-editor" */ '@codemirror/language'),
       import(/* webpackChunkName: "email-editor" */ '@codemirror/lang-html'),
-      import(/* webpackChunkName: "email-editor" */ '@codemirror/lint'),
-      import(/* webpackChunkName: "email-editor" */ '@specious/htmlflow')
-    ]).then(([view, commands, language, html, lint, htmlflow]) => {
+      import(/* webpackChunkName: "email-editor" */ '@codemirror/lint')
+    ]).then(([view, commands, language, html, lint]) => {
       return {
         minimalSetup: [
           commands.history(),
@@ -21,8 +41,7 @@ function loadCodeMirror () {
         EditorView: view.EditorView,
         html: html.html,
         htmlLanguage: html.htmlLanguage,
-        linter: lint.linter,
-        htmlflow: htmlflow.default || htmlflow
+        linter: lint.linter
       }
     })
   }
@@ -38,22 +57,25 @@ export default targetable(class extends HTMLElement {
     'previewIframe'
   ]
 
-  connectedCallback () {
+  async connectedCallback () {
     this.id = `email-editor-${Math.random().toString(32).split('.')[1]}`
 
-    this.mount()
-
-    if (this.input.value) {
-      this.showPreviewView()
-    } else {
-      this.showCodeView()
-    }
+    this.input = this.querySelector('input[type="hidden"]')
+    this.input.style.display = 'none'
 
     this.previewViewTab.addEventListener('click', this.showPreviewView)
     this.codeViewTab.addEventListener('click', this.showCodeView)
 
     this.form = this.closest('form')
     this.form?.addEventListener('submit', this.validateOnSubmit)
+
+    await this.mount()
+
+    if (this.input.value) {
+      this.showPreviewView()
+    } else {
+      this.showCodeView()
+    }
   }
 
   disconnectedCallback () {
@@ -61,7 +83,7 @@ export default targetable(class extends HTMLElement {
   }
 
   validateOnSubmit = (e) => {
-    if (!this.htmlLanguage) return
+    if (!this.htmlLanguage || !this.editorView) return
 
     const bodyType = this.form.querySelector('input[name$="[body_type]"]:checked')?.value
 
@@ -118,6 +140,8 @@ export default targetable(class extends HTMLElement {
   }
 
   showCodeView = () => {
+    if (!this.editorView) return
+
     this.editorView.dispatch({
       changes: { from: 0, to: this.editorView.state.doc.length, insert: this.input.value }
     })
@@ -131,7 +155,7 @@ export default targetable(class extends HTMLElement {
   }
 
   showPreviewView = () => {
-    this.previewIframe.srcdoc = this.input.value
+    this.previewIframe.srcdoc = fillSampleData(this.input.value)
 
     this.codeViewTab.classList.remove('tab-active', 'tab-bordered')
     this.codeViewTab.classList.add('pb-[3px]')
@@ -142,10 +166,7 @@ export default targetable(class extends HTMLElement {
   }
 
   async mount () {
-    this.input = this.querySelector('input[type="hidden"]')
-    this.input.style.display = 'none'
-
-    const { EditorView, minimalSetup, html, htmlLanguage, linter, htmlflow } = await loadCodeMirror()
+    const { EditorView, minimalSetup, html, htmlLanguage, linter } = await loadCodeMirror()
 
     this.htmlLanguage = htmlLanguage
 
@@ -182,24 +203,5 @@ export default targetable(class extends HTMLElement {
         })
       ]
     })
-
-    this.previewIframe.srcdoc = this.editorView.state.doc.toString()
-
-    this.previewIframe.onload = () => {
-      const previewIframeDoc = this.previewIframe.contentDocument
-
-      if (previewIframeDoc.body) {
-        previewIframeDoc.body.contentEditable = true
-      }
-
-      const contentDocument = this.previewIframe.contentDocument || this.previewIframe.contentWindow.document
-
-      contentDocument.body.addEventListener('input', async () => {
-        const html = contentDocument.documentElement.outerHTML.replace(' contenteditable="true"', '')
-        const prettifiedHtml = await htmlflow(html)
-
-        this.input.value = prettifiedHtml
-      })
-    }
   }
 })
