@@ -24,8 +24,8 @@ class SubmitterMailer < ApplicationMailer
                template_submitters_index.dig(@submitter.uuid, 'request_email_subject').presence ||
                @submitter.template&.preferences&.dig('request_email_subject').presence
 
-    @email_config = AccountConfigs.find_for_account(@current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY)
-    @body ||= fetch_config_email_body(@email_config, @submitter)
+    assign_email_configs(AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY, @submitter)
+    @body ||= fetch_config_email_body(@content_config, @submitter)
 
     assign_message_metadata('submitter_invitation', @submitter)
 
@@ -33,8 +33,8 @@ class SubmitterMailer < ApplicationMailer
 
     maybe_set_custom_domain(@submitter)
 
-    I18n.with_locale(@current_account.locale) do
-      subject = build_invite_subject(@subject, @email_config, submitter)
+    I18n.with_locale(TemplateLanguages.locale_for(submitter.template, @current_account)) do
+      subject = build_invite_subject(@subject, @content_config, submitter)
 
       mail(
         to: @submitter.friendly_name,
@@ -63,8 +63,9 @@ class SubmitterMailer < ApplicationMailer
                @submitter.template&.preferences&.dig('invitation_view_email_subject').presence ||
                template_submitters_index.dig(@submitter.uuid, 'request_email_subject').presence
 
-    @email_config = AccountConfigs.find_for_account(@current_account, AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY)
-    @body ||= fetch_config_email_body(@email_config, @submitter)
+    assign_email_configs(AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY, @submitter,
+                         fallback_key: AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY)
+    @body ||= fetch_config_email_body(@content_config, @submitter)
 
     assign_message_metadata('submitter_view_invitation', @submitter)
 
@@ -72,8 +73,8 @@ class SubmitterMailer < ApplicationMailer
 
     maybe_set_custom_domain(@submitter)
 
-    I18n.with_locale(@current_account.locale) do
-      subject = build_invite_subject(@subject, @email_config, submitter)
+    I18n.with_locale(TemplateLanguages.locale_for(submitter.template, @current_account)) do
+      subject = build_invite_subject(@subject, @content_config, submitter)
 
       mail(
         to: @submitter.friendly_name,
@@ -146,7 +147,7 @@ class SubmitterMailer < ApplicationMailer
 
     template_preferences = @submitter.template&.preferences || {}
 
-    @email_config = AccountConfigs.find_for_account(@current_account, AccountConfig::SUBMITTER_DOCUMENTS_COPY_EMAIL_KEY)
+    assign_email_configs(AccountConfig::SUBMITTER_DOCUMENTS_COPY_EMAIL_KEY, @submitter)
 
     add_completed_email_attachments!(
       submitter,
@@ -157,19 +158,19 @@ class SubmitterMailer < ApplicationMailer
     )
 
     @subject = template_preferences['documents_copy_email_subject'].presence
-    @subject ||= @email_config.value['subject'] if @email_config
+    @subject ||= @content_config.value['subject'] if @content_config
 
     @body = template_preferences['documents_copy_email_body'].presence
-    @body ||= fetch_config_email_body(@email_config, @submitter)
+    @body ||= fetch_config_email_body(@content_config, @submitter)
 
     assign_message_metadata('submitter_documents_copy', @submitter)
     reply_to = build_submitter_reply_to(submitter, email_config: @email_config, documents_copy_email: true)
 
     maybe_set_custom_domain(@submitter)
 
-    I18n.with_locale(@current_account.locale) do
+    I18n.with_locale(TemplateLanguages.locale_for(submitter.template, @current_account)) do
       subject =
-        @subject.present? ? ReplaceEmailVariables.call(@subject, submitter:) : I18n.t(:your_document_copy)
+        @subject.present? ?ReplaceEmailVariables.call(@subject, submitter:) : I18n.t(:your_document_copy)
 
       mail(from: from_address_for_submitter(submitter),
            to: to || @submitter.friendly_name,
@@ -194,7 +195,7 @@ class SubmitterMailer < ApplicationMailer
         default_params[:from]
       end
 
-    I18n.with_locale(locale || submitter.account.locale) do
+    I18n.with_locale(locale || TemplateLanguages.locale_for(submitter.template, submitter.account)) do
       mail(to: submitter.email, from:, subject: I18n.t('email_verification'))
     end
   end
@@ -257,9 +258,21 @@ class SubmitterMailer < ApplicationMailer
     user.role == 'integration' ? user.friendly_name.sub(/\+\w+@/, '@') : user.friendly_name
   end
 
-  def build_invite_subject(subject, email_config, submitter)
-    if email_config || subject
-      ReplaceEmailVariables.call(subject || email_config.value['subject'], submitter:)
+  def assign_email_configs(base_key, submitter, fallback_key: nil)
+    @email_lang = TemplateLanguages.language_for(submitter.template, @current_account)
+
+    @content_config, @email_config = TemplateLanguages.find_email_config(@current_account, base_key, @email_lang)
+
+    if @content_config.nil? && fallback_key && @email_lang != TemplateLanguages.account_language(@current_account)
+      @content_config, = TemplateLanguages.find_email_config(@current_account, fallback_key, @email_lang)
+    end
+  end
+
+  def build_invite_subject(subject, content_config, submitter)
+    config_subject = content_config&.value&.dig('subject').presence
+
+    if config_subject || subject
+      ReplaceEmailVariables.call(subject || config_subject, submitter:)
     elsif submitter.viewer?
       I18n.t(:you_are_invited_to_view_a_document)
     elsif submitter.with_signature_fields?

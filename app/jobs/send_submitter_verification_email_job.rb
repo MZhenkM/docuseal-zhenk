@@ -6,7 +6,7 @@ class SendSubmitterVerificationEmailJob
   def perform(params = {})
     submitter = Submitter.find(params['submitter_id'])
 
-    locale = params['locale'].presence || submitter.account.locale
+    locale = params['locale'].presence || TemplateLanguages.locale_for(submitter.template, submitter.account)
 
     SubmitterMailer.otp_verification_email(submitter, locale:).deliver_now!
 
