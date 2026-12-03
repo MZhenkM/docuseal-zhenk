@@ -62,4 +62,16 @@ describe 'Send email form language protection' do
       )
     end
   end
+
+  context 'when a Spanish template is used on an English account' do
+    let(:account) { create(:account, locale: 'en-US') }
+
+    it 'renders the send dialog without errors' do
+      template = create(:template, account:, author: user, preferences: { 'language' => 'es' })
+
+      get "/templates/#{template.id}/submissions/new"
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end
