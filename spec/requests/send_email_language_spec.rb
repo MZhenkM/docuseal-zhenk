@@ -25,6 +25,19 @@ describe 'Send email form language protection' do
     expect(response.body).to include('Se usará la plantilla HTML (English)')
   end
 
+  it 'keeps the custom message switch when the template has its own plain body' do
+    template = create(:template, account:, author: user,
+                                 preferences: { 'language' => 'en', 'request_email_body' => 'Hola plantilla' })
+    create(:account_config, account:, key: 'submitter_invitation_email_en',
+                            value: { 'subject' => 'S', 'body_type' => 'html',
+                                     'html_body' => '<html><body><p>Hi</p></body></html>' })
+
+    get "/templates/#{template.id}/submissions/new"
+
+    expect(response.body).to match(/<input[^>]*name="[^"]*is_custom_message"/)
+    expect(response.body).not_to include('Se usará la plantilla HTML')
+  end
+
   it 'keeps the custom message switch for a plain-text template' do
     template = create(:template, account:, author: user, preferences: { 'language' => 'es' })
 

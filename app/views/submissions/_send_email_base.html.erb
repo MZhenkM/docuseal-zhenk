@@ -3,8 +3,9 @@
 <% same_as_account_language = template_language == TemplateLanguages.account_language(current_account) %>
 <% effective_config = same_as_account_language ? (language_config || base_language_config) : language_config %>
 <% config_key_suffix = same_as_account_language ? '' : '_en' %>
-<% template_html_email = effective_config&.value&.dig('body_type') == 'html' && EmailHtmlBody.config_body(effective_config).present? %>
 <% submitter_preferences_index = template&.preferences&.dig('submitters').to_a.index_by { |e| e['uuid'] } %>
+<% template_own_body = template&.preferences&.dig('request_email_body').presence || submitter_preferences_index.values.any? { |e| e['request_email_body'].present? } %>
+<% template_html_email = !template_own_body && effective_config&.value&.dig('body_type') == 'html' && EmailHtmlBody.config_body(effective_config).present? %>
 <% template_submitters = local_assigns[:submitter]&.submission&.template_submitters || template.submitters %>
 <% message_field_id = "message_field_#{SecureRandom.hex(3)}" %>
 <div class="form-control">

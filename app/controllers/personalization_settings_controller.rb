@@ -22,7 +22,23 @@ class PersonalizationSettingsController < ApplicationController
     authorize!(:read, AccountConfig)
   end
 
+  INVITATION_KEYS = [
+    AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY,
+    AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY
+  ].flat_map { |k| [k, "#{k}_en"] }.freeze
+
+  SIGNING_LINK_REGEXPS = [
+    ReplaceEmailVariables::SUBMITTER_LINK,
+    ReplaceEmailVariables::SUBMITTER_ID,
+    ReplaceEmailVariables::SUBMITTER_SLUG,
+    ReplaceEmailVariables::SUBMISSION_LINK
+  ].freeze
+
   def create
+    if (error = html_body_error)
+      return redirect_back(fallback_location: settings_personalization_path, alert: error)
+    end
+
     if @account_config.value.is_a?(Hash)
       @account_config.value = @account_config.value.reject do |_, v|
         v.blank? && v != false
@@ -39,6 +55,22 @@ class PersonalizationSettingsController < ApplicationController
   end
 
   private
+
+  def html_body_error
+    value = @account_config.value
+
+    return unless value.is_a?(Hash) && value['body_type'] == 'html' && value['html_body'].present?
+
+    html = value['html_body']
+
+    if !EmailHtmlBody.full_document?(html)
+      'El cuerpo HTML debe ser un documento completo que empiece con la etiqueta <html>. / ' \
+        'The HTML body must be a full document starting with the <html> tag.'
+    elsif INVITATION_KEYS.include?(@account_config.key) && SIGNING_LINK_REGEXPS.none? { |re| html.match?(re) }
+      'El cuerpo HTML de la invitación debe incluir el enlace {submitter.link}. / ' \
+        'The invitation HTML body must include the {submitter.link} link.'
+    end
+  end
 
   def load_and_authorize_account_config
     @account_config =

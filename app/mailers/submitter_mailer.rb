@@ -326,13 +326,16 @@ class SubmitterMailer < ApplicationMailer
     end
   end
 
-  def mail_with_html_body(**options)
-    return mail(**options) unless EmailHtmlBody.full_document?(@body)
+  def mail_with_html_body(**)
+    return mail(**) unless EmailHtmlBody.full_document?(@body)
 
     html = EmailHtmlBody.render(@body, submitter: @submitter, sig: @sig)
 
-    mail(**options) do |format|
-      format.html { render html: html.html_safe, layout: false }
+    # Admin-authored HTML; variable values are escaped by EmailHtmlBody.render.
+    html = html.html_safe # rubocop:disable Rails/OutputSafety
+
+    mail(**) do |format|
+      format.html { render html:, layout: false }
     end
   end
 

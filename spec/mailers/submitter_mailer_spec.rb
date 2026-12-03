@@ -121,7 +121,7 @@ RSpec.describe SubmitterMailer do
 
       expect(doc).to start_with('<!DOCTYPE html>').or start_with('<html')
       expect(doc).to include('body { margin:0 }')
-      expect(doc).to match(%r{href="http[^"]*"})
+      expect(doc).to match(/href="http[^"]*"/)
       expect(doc).not_to include('Powered by')
       expect(doc).not_to include('DocuSeal')
       expect(mail.text_part).to be_present
