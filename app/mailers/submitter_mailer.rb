@@ -36,7 +36,7 @@ class SubmitterMailer < ApplicationMailer
     I18n.with_locale(TemplateLanguages.locale_for(submitter.template, @current_account)) do
       subject = build_invite_subject(@subject, @content_config, submitter)
 
-      mail(
+      mail_with_html_body(
         to: @submitter.friendly_name,
         from: from_address_for_submitter(submitter),
         subject:,
@@ -76,7 +76,7 @@ class SubmitterMailer < ApplicationMailer
     I18n.with_locale(TemplateLanguages.locale_for(submitter.template, @current_account)) do
       subject = build_invite_subject(@subject, @content_config, submitter)
 
-      mail(
+      mail_with_html_body(
         to: @submitter.friendly_name,
         from: from_address_for_submitter(submitter),
         subject:,
@@ -116,9 +116,9 @@ class SubmitterMailer < ApplicationMailer
         ReplaceEmailVariables.call(@subject.presence || I18n.t(:template_name_has_been_completed_by_submitters),
                                    submitter:)
 
-      mail(from: from_address_for_submitter(submitter),
-           to: to || normalize_user_email(user),
-           subject:)
+      mail_with_html_body(from: from_address_for_submitter(submitter),
+                          to: to || normalize_user_email(user),
+                          subject:)
     end
   end
 
@@ -170,12 +170,12 @@ class SubmitterMailer < ApplicationMailer
 
     I18n.with_locale(TemplateLanguages.locale_for(submitter.template, @current_account)) do
       subject =
-        @subject.present? ?ReplaceEmailVariables.call(@subject, submitter:) : I18n.t(:your_document_copy)
+        @subject.present? ? ReplaceEmailVariables.call(@subject, submitter:) : I18n.t(:your_document_copy)
 
-      mail(from: from_address_for_submitter(submitter),
-           to: to || @submitter.friendly_name,
-           reply_to:,
-           subject:)
+      mail_with_html_body(from: from_address_for_submitter(submitter),
+                          to: to || @submitter.friendly_name,
+                          reply_to:,
+                          subject:)
     end
   end
 
@@ -326,8 +326,18 @@ class SubmitterMailer < ApplicationMailer
     end
   end
 
+  def mail_with_html_body(**options)
+    return mail(**options) unless EmailHtmlBody.full_document?(@body)
+
+    html = EmailHtmlBody.render(@body, submitter: @submitter, sig: @sig)
+
+    mail(**options) do |format|
+      format.html { render html: html.html_safe, layout: false }
+    end
+  end
+
   def fetch_config_email_body(email_config, _submitter = nil)
-    email_config ? email_config.value['body'].presence : nil
+    EmailHtmlBody.config_body(email_config)
   end
 
   def maybe_set_custom_domain(submitter)

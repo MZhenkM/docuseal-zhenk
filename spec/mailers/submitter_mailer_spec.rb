@@ -109,6 +109,45 @@ RSpec.describe SubmitterMailer do
     end
   end
 
+  describe 'full HTML bodies' do
+    let(:html) do
+      '<!DOCTYPE html><html><head><style>body { margin:0 }</style></head>'         '<body><a href="{submitter.link}">Firmar</a></body></html>'
+    end
+
+    def expect_raw_html(mail)
+      mail.deliver_now
+      doc = (mail.html_part || mail).decoded
+
+      expect(doc).to start_with('<!DOCTYPE html>').or start_with('<html')
+      expect(doc).to include('body { margin:0 }')
+      expect(doc).to match(%r{href="http[^"]*"})
+      expect(doc).not_to include('Powered by')
+      expect(doc).not_to include('DocuSeal')
+      expect(mail.text_part).to be_present
+    end
+
+    it 'sends a config html_body as-is' do
+      create_config('submitter_invitation_email', { 'subject' => 'Hola', 'body_type' => 'html', 'html_body' => html })
+
+      expect_raw_html(described_class.invitation_email(submitter))
+    end
+
+    it 'sends template preference html as-is' do
+      template.update!(preferences: template.preferences.merge('request_email_body' => html))
+
+      expect_raw_html(described_class.invitation_email(submitter.reload))
+    end
+
+    it 'keeps markdown bodies on the layout path' do
+      create_config('submitter_invitation_email', { 'subject' => 'Hola', 'body' => 'Hola **x**' })
+
+      mail = described_class.invitation_email(submitter)
+
+      expect(body_of(mail)).to include('<strong>x</strong>')
+      expect(body_of(mail)).to include('DocuSeal').or include('docuseal')
+    end
+  end
+
   describe '#otp_verification_email' do
     let(:language) { 'en' }
 
