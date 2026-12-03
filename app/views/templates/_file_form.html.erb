@@ -17,6 +17,10 @@
       </set-value>
     </folder-autocomplete>
   </div>
+  <div class="form-control mb-3">
+    <%= label_tag :language, 'Idioma / Language', class: 'label' %>
+    <%= select_tag :language, options_for_select(TemplateLanguages::LABELS.map { |code, label| ["#{label} (#{code})", code] }, TemplateLanguages.language_for(@base_template, current_account)), class: 'base-select', autocomplete: 'off' %>
+  </div>
   <div class="form-control">
     <%= f.button button_title(title: t('create'), disabled_with: t('creating')), class: 'base-button' %>
   </div>

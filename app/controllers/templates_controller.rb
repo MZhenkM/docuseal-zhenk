@@ -42,6 +42,10 @@ class TemplatesController < ApplicationController
     @template.folder = TemplateFolders.find_or_create_by_name(current_user, params[:folder_name])
     @template.account = current_account
 
+    if TemplateLanguages::LOCALES.key?(params[:language])
+      @template.preferences = @template.preferences.merge('language' => params[:language])
+    end
+
     Templates.maybe_assign_access(@template)
 
     if @template.save

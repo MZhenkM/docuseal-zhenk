@@ -108,6 +108,14 @@
           <%= t('signature_request_email') %>
         </div>
         <div class="collapse-content min-w-0">
+          <%= form_for @template, url: template_preferences_path(@template), method: :post, html: { autocomplete: 'off', class: 'mb-4' }, data: { close_on_submit: false } do |f| %>
+            <div class="form-control">
+              <%= label_tag 'template_preferences_language', 'Idioma / Language', class: 'label pt-0' %>
+              <submit-form data-on="change" class="flex">
+                <%= select_tag 'template[preferences][language]', options_for_select(TemplateLanguages::LABELS.map { |code, label| ["#{label} (#{code})", code] }, TemplateLanguages.language_for(@template, current_account)), id: 'template_preferences_language', class: 'base-select flex-1', autocomplete: 'off' %>
+              </submit-form>
+            </div>
+          <% end %>
           <%= render 'templates_preferences/submitter_invitation_email_form' %>
         </div>
       </div>

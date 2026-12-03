@@ -2,6 +2,7 @@
 
 module TemplateLanguages
   LOCALES = { 'es' => 'es-ES', 'en' => 'en-US' }.freeze
+  LABELS = { 'es' => 'Español', 'en' => 'English' }.freeze
 
   module_function
 

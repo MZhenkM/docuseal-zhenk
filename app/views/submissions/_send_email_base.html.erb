@@ -1,3 +1,7 @@
+<% template_language = TemplateLanguages.language_for(template, current_account) %>
+<% language_config, base_language_config = TemplateLanguages.find_email_config(current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY, template_language) %>
+<% effective_config = language_config || base_language_config %>
+<% template_html_email = effective_config&.value&.dig('body_type') == 'html' && EmailHtmlBody.config_body(effective_config).present? %>
 <% submitter_preferences_index = template&.preferences&.dig('submitters').to_a.index_by { |e| e['uuid'] } %>
 <% template_submitters = local_assigns[:submitter]&.submission&.template_submitters || template.submitters %>
 <% message_field_id = "message_field_#{SecureRandom.hex(3)}" %>
@@ -9,7 +13,9 @@
     <% end %>
     <div>
       <%= render 'submissions/email_stats' %>
-      <% if can_send_emails %>
+      <% if can_send_emails && template_html_email %>
+        <span class="text-sm text-gray-500"><%= "Se usará la plantilla HTML (#{TemplateLanguages::LABELS[template_language]})" %></span>
+      <% elsif can_send_emails %>
         <%= content_for(:edit_button) || capture do %>
           <toggle-visible data-element-ids="<%= [message_field_id].to_json %>" class="flex">
             <label>
@@ -37,7 +43,7 @@
     </div>
   <% end %>
 </div>
-<% config = AccountConfigs.find_or_initialize_for_key(current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY) %>
+<% config = effective_config || AccountConfigs.find_or_initialize_for_key(current_account, AccountConfig::SUBMITTER_INVITATION_EMAIL_KEY) %>
 <% view_config = AccountConfigs.find_or_initialize_for_key(current_account, AccountConfig::SUBMITTER_VIEW_INVITATION_EMAIL_KEY) %>
 <% config_body = (config.value['body_type'] == 'html' && config.value['html_body'].presence) || config.value['body'] %>
 <% view_template_subject = template&.preferences&.dig('invitation_view_email_subject').presence %>
@@ -45,6 +51,7 @@
 <% default_subject = template&.preferences&.dig('request_email_subject').presence || config.value['subject'] %>
 <% default_body = template&.preferences&.dig('request_email_body').presence || config_body %>
 <% is_edit_viewer = local_assigns[:submitter] && local_assigns[:viewer_submitter_uuids].include?(local_assigns[:submitter].uuid) %>
+<% unless template_html_email %>
 <div id="<%= message_field_id %>" class="relative flex flex-col rounded-2xl md:bg-base-300/40 hidden">
   <div class="flex flex-auto flex-col gap-2 md:text-sm md:p-4">
     <%= tag.input id: toggle_uuid = SecureRandom.uuid, value: '1', name: 'request_email_per_submitter', class: 'peer', type: 'checkbox', hidden: true, checked: local_assigns[:message_per_submitter] != false && template_submitters.size < 11 && template&.preferences&.dig('submitters').to_a.size > 1 %>
@@ -115,3 +122,4 @@
     <% end %>
   </div>
 </div>
+<% end %>

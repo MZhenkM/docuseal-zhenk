@@ -21,7 +21,12 @@ class TemplatesPreferencesController < ApplicationController
   def create
     authorize!(:update, @template)
 
-    @template.preferences = @template.preferences.merge(template_params[:preferences])
+    new_preferences = template_params[:preferences]
+    new_preferences = new_preferences.except(:language) unless TemplateLanguages::LOCALES.key?(
+      new_preferences[:language]
+    )
+
+    @template.preferences = @template.preferences.merge(new_preferences)
     @template.preferences = @template.preferences.reject { |_, v| (v.is_a?(String) || v.is_a?(Hash)) && v.blank? }
     @template.save!
 
@@ -61,7 +66,7 @@ class TemplatesPreferencesController < ApplicationController
                       require_all_submitters submitters_order require_phone_2fa require_email_2fa
                       default_expire_at_duration shared_link_2fa default_expire_at request_email_enabled
                       completed_notification_email_subject completed_notification_email_body
-                      completed_notification_email_enabled completed_notification_email_attach_audit] +
+                      completed_notification_email_enabled completed_notification_email_attach_audit language] +
                       [{ completed_message: %i[title body],
                          submitters: [%i[uuid request_email_subject request_email_body]], link_form_fields: [] }]
     ).tap do |attrs|
