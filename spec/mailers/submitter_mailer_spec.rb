@@ -111,7 +111,8 @@ RSpec.describe SubmitterMailer do
 
   describe 'full HTML bodies' do
     let(:html) do
-      '<!DOCTYPE html><html><head><style>body { margin:0 }</style></head>'         '<body><a href="{submitter.link}">Firmar</a></body></html>'
+      '<!DOCTYPE html><html><head><style>body { margin:0 }</style></head>' \
+        '<body><a href="{submitter.link}">Firmar</a></body></html>'
     end
 
     def expect_raw_html(mail)
@@ -124,6 +125,7 @@ RSpec.describe SubmitterMailer do
       expect(doc).not_to include('Powered by')
       expect(doc).not_to include('DocuSeal')
       expect(mail.text_part).to be_present
+      expect(mail.text_part.decoded).not_to include('margin:0')
     end
 
     it 'sends a config html_body as-is' do

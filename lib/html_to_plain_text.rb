@@ -10,7 +10,7 @@ module HtmlToPlainText
 
     doc = Nokogiri::HTML.fragment(cleaned)
 
-    doc.xpath('.//script').each(&:remove)
+    doc.xpath('.//script | .//style | .//title | .//head').each(&:remove)
 
     result = process_nodes(doc, line_length)
 
