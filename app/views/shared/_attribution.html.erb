@@ -1,1 +1,3 @@
-<%= render 'shared/powered_by', with_counter: local_assigns[:with_counter], link_path: local_assigns[:link_path] %>
+<% unless controller.class.try(:_layout) == 'form' || (controller_path == 'submissions_preview' && action_name == 'completed') %>
+  <%= render 'shared/powered_by', with_counter: local_assigns[:with_counter], link_path: local_assigns[:link_path] %>
+<% end %>

@@ -12,6 +12,7 @@
 <% font_scale = 1000.0 / PdfUtils::US_LETTER_W %>
 <% decline_modal_id = nil %>
 <% delegate_modal_id = nil %>
+<% content_for(:zhenk_footer_padding, 'true') %>
 <% banner_html = turbo_native_app? ? '' : local_assigns[:banner_html] %>
 <div style="max-height: -webkit-fill-available;">
   <div id="scrollbox">

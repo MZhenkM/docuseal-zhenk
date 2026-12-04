@@ -1,0 +1,13 @@
+<% es = I18n.locale.to_s.start_with?('es') %>
+<div class="bg-neutral text-base-100">
+  <div class="mx-auto flex items-center justify-between px-4 py-3" style="max-width: 1000px">
+    <a href="https://zhenk.xyz" class="flex items-center gap-2.5" target="_blank" rel="noopener">
+      <%= render 'shared/logo', class: 'w-7 h-7', width: 28, height: 28 %>
+      <span class="font-display text-lg font-bold tracking-tight">Zhenk</span>
+    </a>
+    <span class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-base-100/60">
+      <span class="inline-block h-1.5 w-1.5 rounded-full" style="background: #22d3ee"></span>
+      <%= es ? 'Firma segura' : 'Secure signing' %>
+    </span>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+<% es = I18n.locale.to_s.start_with?('es') %>
+<footer class="bg-neutral text-base-100 mt-10 <%= 'pb-56 md:pb-40' if local_assigns[:bottom_padding] %>">
+  <div class="mx-auto px-4 pt-10 pb-6" style="max-width: 1000px">
+    <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+      <div class="max-w-xs">
+        <div class="flex items-center gap-2.5">
+          <%= render 'shared/logo', class: 'w-9 h-9', width: 36, height: 36 %>
+          <span class="font-display text-xl font-bold tracking-tight">Zhenk</span>
+        </div>
+        <p class="mt-4 text-sm text-base-100/70">
+          <%= es ? 'Estudio de desarrollo de software: apps, webs y automatización para USA y Latinoamérica.' : 'Software development studio: apps, websites and automation for the USA and Latin America.' %>
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 text-sm">
+        <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-base-100/45"><%= es ? 'Contacto' : 'Contact' %></span>
+        <a href="mailto:contacto@zhenk.xyz" class="underline decoration-base-100/30 underline-offset-4 hover:decoration-secondary">contacto@zhenk.xyz</a>
+        <a href="https://zhenk.xyz" target="_blank" rel="noopener" class="text-base-100/80 hover:text-base-100">zhenk.xyz</a>
+      </div>
+    </div>
+    <div class="mt-8 flex flex-col gap-2 border-t border-base-100/10 pt-4 text-[11px] text-base-100/45 md:flex-row md:items-center md:justify-between">
+      <span>© <%= Time.current.year %> Zhenk</span>
+      <span>Powered by <a href="https://www.docuseal.com/start" target="_blank" rel="noopener" class="underline">DocuSeal</a></span>
+    </div>
+  </div>
+</footer>
