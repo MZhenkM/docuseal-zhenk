@@ -87,7 +87,7 @@
       :data-tip="t('fill_all_required_fields_to_complete')"
     >
       <button
-        class="btn btn-sm btn-neutral text-white px-4 w-full flex justify-center btn-disabled pointer-events-auto"
+        class="btn btn-sm btn-neutral text-neutral-content px-4 w-full flex justify-center btn-disabled pointer-events-auto"
         @click="[isFormVisible = true, !isCompleted && goToStep(stepFields.indexOf(emptyValueRequiredStep), true, false)]"
       >
         {{ t('complete') }}
@@ -96,7 +96,7 @@
     <button
       v-else
       id="complete_form_button"
-      class="btn btn-sm btn-neutral text-white px-4 w-full flex justify-center"
+      class="btn btn-sm btn-neutral text-neutral-content px-4 w-full flex justify-center"
       form="complete_form"
       type="submit"
       name="completed"
@@ -121,7 +121,7 @@
     :to="ref"
   >
     <button
-      class="complete-button btn btn-sm btn-neutral text-white px-4"
+      class="complete-button btn btn-sm btn-neutral text-neutral-content px-4"
       form="complete_form"
       type="submit"
       name="completed"
