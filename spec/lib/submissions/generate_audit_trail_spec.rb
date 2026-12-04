@@ -4,6 +4,11 @@ describe Submissions::GenerateAuditTrail do
   let(:account) { create(:account, locale: 'es-ES') }
   let(:user) { create(:user, account:) }
 
+  before do
+    create(:encrypted_config, key: EncryptedConfig::ESIGN_CERTS_KEY,
+                              value: GenerateCertificate.call.transform_values(&:to_pem))
+  end
+
   def completed_submission(signing_locale)
     template = create(:template, account:, author: user, only_field_types: %w[text])
     submission = create(:submission, :with_submitters, template:, created_by_user: user)
