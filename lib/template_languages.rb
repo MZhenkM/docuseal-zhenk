@@ -23,7 +23,9 @@ module TemplateLanguages
   end
 
   def locale_for_submitter(submitter)
-    submitter.metadata['lang'].presence || locale_for(submitter.submission&.template, submitter.account)
+    submitter.metadata['lang'].presence ||
+      submitter.preferences['signing_locale'].presence ||
+      locale_for(submitter.submission&.template, submitter.account)
   end
 
   def find_email_config(account, base_key, lang)

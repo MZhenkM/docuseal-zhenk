@@ -26,6 +26,9 @@ module Submissions
 
     CHECKSUM_LIMIT = 30
 
+    BRAND_NAME = 'Zhenk'
+    BRAND_URL = 'https://zhenk.xyz'
+
     US_TIMEZONES = TimeUtils::US_TIMEZONES
 
     module_function
@@ -44,7 +47,7 @@ module Submissions
 
         io = StringIO.new
 
-        document.trailer.info[:Creator] = "#{Docuseal.product_name} (#{Docuseal::PRODUCT_URL})"
+        document.trailer.info[:Creator] = "#{BRAND_NAME} (#{BRAND_URL})"
 
         if pkcs
           sign_params = {
@@ -231,7 +234,7 @@ module Submissions
               document.metadata['sha256'] || document.checksum,
               "\n",
               { text: "#{I18n.t('generated_at')}: ", font: [FONT_NAME, { variant: :bold }] },
-              "#{I18n.l(document.created_at.in_time_zone(timezone), format: :long, locale: account.locale)} " \
+              "#{I18n.l(document.created_at.in_time_zone(timezone), format: :long)} " \
               "#{TimeUtils.timezone_abbr(timezone, document.created_at)}"
             ], line_spacing: 1.3
           )
@@ -306,7 +309,9 @@ module Submissions
                 completed_event.data['ip'] && { text: "IP: #{completed_event.data['ip']}\n" },
                 completed_event.data['sid'] && { text: "#{I18n.t('session_id')}: #{completed_event.data['sid']}\n" },
                 completed_event.data['ua'] && { text: "User agent: #{completed_event.data['ua'].to_s.squish}\n" },
-                submitter.timezone && { text: "Time zone: #{submitter.timezone.to_s.sub('Kiev', 'Kyiv')}\n" },
+                submitter.timezone && {
+                  text: "#{I18n.t('time_zone')}: #{submitter.timezone.to_s.sub('Kiev', 'Kyiv')}\n"
+                },
                 "\n"
               ].compact_blank, line_spacing: 1.3, padding: [10, 20, 20, 0]
             )
@@ -440,7 +445,7 @@ module Submissions
               composer.formatted_text_box([{ text: value.to_s.titleize }], padding: [0, 0, 10, 0])
             else
               if field['type'] == 'date'
-                value = TimeUtils.format_date_string(value, field.dig('preferences', 'format'), account.locale,
+                value = TimeUtils.format_date_string(value, field.dig('preferences', 'format'), I18n.locale,
                                                      timezone:)
               end
 
@@ -533,7 +538,7 @@ module Submissions
         time_format = with_timestamp_seconds ? :detailed : :long
 
         [
-          "#{I18n.l(event.event_timestamp.in_time_zone(timezone), format: time_format, locale: account.locale)} " \
+          "#{I18n.l(event.event_timestamp.in_time_zone(timezone), format: time_format)} " \
           "#{TimeUtils.timezone_abbr(timezone, event.event_timestamp)}",
           composer.document.layout.formatted_text_box(text_box)
         ]
@@ -545,7 +550,7 @@ module Submissions
     end
 
     def sign_reason
-      'Signed with DocuSeal.com'
+      "Signed with #{BRAND_NAME}"
     end
 
     def select_attachments(submitter)
@@ -567,8 +572,8 @@ module Submissions
     def add_logo(column, _submission = nil)
       column.image(PdfIcons.logo_io, width: 40, height: 40, position: :float)
 
-      column.formatted_text([{ text: 'DocuSeal',
-                               link: Docuseal::PRODUCT_EMAIL_URL }],
+      column.formatted_text([{ text: BRAND_NAME,
+                               link: BRAND_URL }],
                             font_size: 20,
                             font: [FONT_NAME, { variant: :bold }],
                             width: 100,

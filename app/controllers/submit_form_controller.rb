@@ -31,6 +31,8 @@ class SubmitFormController < ApplicationController
                                 submission.template&.preferences&.dig('submitters_order') == 'preserved') &&
                                !Submitters.current_submitter_order?(@submitter)
 
+    remember_signing_locale
+
     Submissions.preload_with_pages(submission)
 
     @attachments_index = build_attachments_index(submission)
@@ -152,6 +154,16 @@ class SubmitFormController < ApplicationController
     return yield if params[:lang].present? || !TemplateLanguages::LOCALES.key?(template&.preferences&.dig('language'))
 
     I18n.with_locale(TemplateLanguages.locale_for(template, @submitter.account), &)
+  end
+
+  # The audit log is generated later, outside this request: keep the language the
+  # signer actually saw (template, browser or ?lang=) so the PDF uses the same one.
+  def remember_signing_locale
+    locale = I18n.locale.to_s
+
+    return if @submitter.preferences['signing_locale'] == locale
+
+    @submitter.update_column(:preferences, @submitter.preferences.merge('signing_locale' => locale))
   end
 
   def load_submitter

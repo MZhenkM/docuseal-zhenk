@@ -71,6 +71,13 @@ describe TemplateLanguages do
         .to eq('es-ES')
     end
 
+    it 'uses the locale the signer saw the form in over the template and account' do
+      submitter = submitter_for({ 'language' => 'es' })
+      submitter.update!(preferences: submitter.preferences.merge('signing_locale' => 'en-GB'))
+
+      expect(described_class.locale_for_submitter(submitter)).to eq('en-GB')
+    end
+
     it 'falls back to the template locale' do
       expect(described_class.locale_for_submitter(submitter_for({ 'language' => 'en' }))).to eq('en-US')
     end

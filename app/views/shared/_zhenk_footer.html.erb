@@ -1,25 +1,73 @@
-<% es = I18n.locale.to_s.start_with?('es') %>
-<footer class="bg-[#0b0b0b] text-[#f3f1ea] border-t border-[#f3f1ea]/10 mt-10 <%= 'pb-56 md:pb-40' if local_assigns[:bottom_padding] %>">
-  <div class="mx-auto px-4 pt-10 pb-6" style="max-width: 1000px">
-    <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-      <div class="max-w-xs">
-        <div class="flex items-center gap-2.5">
-          <%= render 'shared/logo', class: 'w-9 h-9', width: 36, height: 36 %>
-          <span class="font-display text-xl font-bold tracking-tight">Zhenk</span>
-        </div>
-        <p class="mt-4 text-sm text-[#f3f1ea]/70">
+<%# Copia del footer de Zhenk-LandingV4 (src/components/Footer.tsx). Los enlaces van a zhenk.xyz. %>
+<% lang = I18n.locale.to_s.start_with?('es') ? 'es' : 'en' %>
+<% es = lang == 'es' %>
+<% site = 'https://zhenk.xyz' %>
+<% services = [
+     [{ 'es' => 'landing-pages', 'en' => 'landing-pages' }, 'Landing pages', 'Landing pages'],
+     [{ 'es' => 'desarrollo-web', 'en' => 'web-development' }, 'Desarrollo web', 'Web development'],
+     [{ 'es' => 'precios', 'en' => 'pricing' }, 'Paquetes y precios', 'Packages & pricing'],
+     [{ 'es' => 'automatizacion', 'en' => 'automation' }, 'Automatización', 'Automation'],
+     [{ 'es' => 'seo-web', 'en' => 'seo-web' }, 'SEO web', 'Web SEO']
+   ] %>
+<% studio = [
+     [es ? 'proyectos/' : 'projects/', es ? 'Proyectos' : 'Projects'],
+     ['#proceso', es ? 'Proceso' : 'Process'],
+     [es ? 'redes/' : 'socials/', es ? 'Redes' : 'Socials'],
+     [es ? 'contacto/' : 'contact/', es ? 'Contacto' : 'Contact']
+   ] %>
+<% brands = [['mentes', 'Mentes Hipotéticas'], ['despiece', 'DespieceTV'], ['exploded', 'Exploded View TV']] %>
+<% col = 'font-mono text-[11px] tracking-[0.18em] text-[#f3f1ea]/45 uppercase' %>
+<% link = 'text-[#f3f1ea]/80 transition hover:text-[#f3f1ea]' %>
+<footer class="relative overflow-hidden bg-[#0b0b0b] text-[#f3f1ea] <%= 'pb-56 md:pb-40' if local_assigns[:bottom_padding] %>" style="font-family: 'Geist', ui-sans-serif, system-ui, sans-serif">
+  <div class="mx-auto max-w-[1600px] px-5 pt-20 md:px-10">
+    <div class="grid gap-12 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <%= render 'shared/logo', width: 44, height: 44 %>
+        <p class="mt-6 max-w-xs text-[#f3f1ea]/70">
           <%= es ? 'Estudio de desarrollo de software: apps, webs y automatización para USA y Latinoamérica.' : 'Software development studio: apps, websites and automation for the USA and Latin America.' %>
         </p>
+        <a href="mailto:contacto@zhenk.xyz" class="mt-6 inline-flex items-center gap-2 text-lg underline decoration-[#f3f1ea]/30 underline-offset-4 transition hover:decoration-[#0ea5e9]">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg>
+          contacto@zhenk.xyz
+        </a>
       </div>
-      <div class="flex flex-col gap-2 text-sm">
-        <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#f3f1ea]/45"><%= es ? 'Contacto' : 'Contact' %></span>
-        <a href="mailto:contacto@zhenk.xyz" class="underline decoration-[#f3f1ea]/30 underline-offset-4 hover:decoration-secondary">contacto@zhenk.xyz</a>
-        <a href="https://zhenk.xyz" target="_blank" rel="noopener" class="text-[#f3f1ea]/80 hover:text-[#f3f1ea]">zhenk.xyz</a>
+      <nav class="md:col-span-3" aria-label="<%= es ? 'Servicios' : 'Services' %>">
+        <p class="<%= col %>"><%= es ? 'Servicios' : 'Services' %></p>
+        <ul class="mt-5 space-y-2.5">
+          <% services.each do |slugs, name_es, name_en| %>
+            <li><a href="<%= site %>/<%= lang %>/<%= es ? 'servicios' : 'services' %>/<%= slugs[lang] %>/" class="<%= link %>"><%= es ? name_es : name_en %></a></li>
+          <% end %>
+        </ul>
+      </nav>
+      <nav class="md:col-span-2" aria-label="<%= es ? 'Estudio' : 'Studio' %>">
+        <p class="<%= col %>"><%= es ? 'Estudio' : 'Studio' %></p>
+        <ul class="mt-5 space-y-2.5">
+          <% studio.each do |path, label| %>
+            <li><a href="<%= site %>/<%= lang %>/<%= path %>" class="<%= link %>"><%= label %></a></li>
+          <% end %>
+        </ul>
+      </nav>
+      <div class="md:col-span-3">
+        <p class="<%= col %>"><%= es ? 'Audiencia propia' : 'Our own audience' %></p>
+        <ul class="mt-5 space-y-3">
+          <% brands.each do |id, name| %>
+            <li class="flex items-center gap-3">
+              <img src="/zhenk/brands/<%= id %>.webp" alt="" width="28" height="28" loading="lazy" class="h-7 w-7 rounded-full object-cover">
+              <span class="text-[#f3f1ea]/80"><%= name %></span>
+            </li>
+          <% end %>
+        </ul>
       </div>
     </div>
-    <div class="mt-8 flex flex-col gap-2 border-t border-[#f3f1ea]/10 pt-4 text-[11px] text-[#f3f1ea]/45 md:flex-row md:items-center md:justify-between">
-      <span>© <%= Time.current.year %> Zhenk</span>
-      <span>Powered by <a href="https://www.docuseal.com/start" target="_blank" rel="noopener" class="underline">DocuSeal</a></span>
+    <div class="mt-16 flex flex-col gap-4 border-t border-[#f3f1ea]/10 py-6 text-sm text-[#f3f1ea]/50 md:flex-row md:items-center md:justify-between">
+      <p>© <%= Time.current.year %> Zhenk. <%= es ? 'Todos los derechos reservados.' : 'All rights reserved.' %></p>
+      <ul class="flex gap-5">
+        <li><a href="<%= site %>/<%= lang %>/<%= es ? 'privacidad' : 'privacy' %>/" class="transition hover:text-[#f3f1ea]"><%= es ? 'Privacidad' : 'Privacy' %></a></li>
+        <li><a href="<%= site %>/<%= lang %>/<%= es ? 'terminos' : 'terms' %>/" class="transition hover:text-[#f3f1ea]"><%= es ? 'Términos' : 'Terms' %></a></li>
+      </ul>
     </div>
   </div>
+  <p aria-hidden="true" class="pointer-events-none select-none text-center" style="font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-variation-settings: 'wdth' 75, 'opsz' 96; font-weight: 800; text-transform: uppercase; letter-spacing: -0.018em; font-size: 26vw; line-height: 0.75; margin-bottom: -0.16em; background-image: linear-gradient(to bottom, rgb(243 241 234 / 0.09), rgb(243 241 234 / 0)); -webkit-background-clip: text; background-clip: text; color: transparent">
+    Zhenk
+  </p>
 </footer>
