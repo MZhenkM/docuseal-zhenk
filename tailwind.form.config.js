@@ -2,6 +2,23 @@ const baseConfigs = require('./tailwind.config.js')
 
 module.exports = {
   ...baseConfigs,
+  daisyui: {
+    themes: [
+      {
+        docuseal: {
+          ...baseConfigs.daisyui.themes[0].docuseal,
+          primary: '#dcd8ca',
+          secondary: '#0ea5e9',
+          accent: '#16a34a',
+          neutral: '#0b0b0b',
+          'base-100': '#f3f1ea',
+          'base-200': '#e9e6db',
+          'base-300': '#dcd8ca',
+          'base-content': '#0b0b0b'
+        }
+      }
+    ]
+  },
   content: [
     './app/javascript/submission_form/**/*.vue',
     './app/views/submit_form/**/*.erb',

@@ -15,9 +15,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..700&display=swap">
     <%= stylesheet_pack_tag 'form', media: 'all', data: { turbo_track: 'dynamic' } %>
   </head>
-  <body>
-    <main>
+  <body class="bg-base-100 min-h-screen flex flex-col">
+    <% branded = !turbo_native_app? %>
+    <%= render 'shared/zhenk_header' if branded %>
+    <main class="flex-1">
       <%= yield %>
     </main>
+    <%= render 'shared/zhenk_footer', bottom_padding: content_for?(:zhenk_footer_padding) if branded %>
   </body>
 </html>
