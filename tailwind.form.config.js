@@ -7,14 +7,17 @@ module.exports = {
       {
         docuseal: {
           ...baseConfigs.daisyui.themes[0].docuseal,
-          primary: '#dcd8ca',
+          'color-scheme': 'dark',
+          primary: '#2a2a27',
+          'primary-content': '#f3f1ea',
           secondary: '#0ea5e9',
           accent: '#16a34a',
-          neutral: '#0b0b0b',
-          'base-100': '#f3f1ea',
-          'base-200': '#e9e6db',
-          'base-300': '#dcd8ca',
-          'base-content': '#0b0b0b'
+          neutral: '#f3f1ea',
+          'neutral-content': '#0b0b0b',
+          'base-100': '#141413',
+          'base-200': '#1e1e1c',
+          'base-300': '#2f2f2c',
+          'base-content': '#f3f1ea'
         }
       }
     ]
